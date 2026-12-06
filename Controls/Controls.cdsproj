@@ -32,7 +32,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <ProjectReference Include="ValidatedInputControl\ValidatedInput.pcfproj">
+    <ProjectReference Include="ValidatedInputControl\ValidatedInputControl.pcfproj">
       <Project>a252ef79-ab5b-44cc-9eaa-55a7409e4eb6</Project>
       <Name>ValidatedInputControl</Name>
       <Targets>Build</Targets>

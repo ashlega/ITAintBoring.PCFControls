@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { check, isValidIban, parsePattern, PRESETS, readPreset, valueToSave } from "../ValidatedInput/validate.ts";
+import { check, isValidIban, parsePattern, PRESETS, readPreset, valueToSave } from "../ValidatedInputControl/validate.ts";
 
 test("parsePattern: plain text, literal with flags, whole value, errors", () => {
     assert.equal(parsePattern("", true), undefined);

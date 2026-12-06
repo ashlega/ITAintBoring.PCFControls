@@ -14,7 +14,7 @@ const ERROR_KEYS: Record<string, string> = {
     digits: "Error_Digits",
 };
 
-export class ValidatedInput implements ComponentFramework.ReactControl<IInputs, IOutputs> {
+export class ValidatedInputControl implements ComponentFramework.ReactControl<IInputs, IOutputs> {
     private notifyOutputChanged: () => void;
     private value: string | null = null;
     private valid = true;

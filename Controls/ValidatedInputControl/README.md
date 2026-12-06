@@ -1,6 +1,6 @@
 # Validated Input
 
-> **Credits:** This control is a revamp of the [Validated Input Control](https://github.com/ashlega/ITAintBoring.PCFControls/tree/master/Controls/ValidatedInputControl) by **[Alex Shlega](https://github.com/ashlega)** ([It Ain't Boring](https://www.itaintboring.com)). The idea of checking a text field against a regular expression right on the form, and re-checking as you type once an error shows, is Alex's. This version rebuilds it on Fluent UI v9 and adds the features below. See [ORIGIN.md](ORIGIN.md).
+By **[Alex Shlega](https://github.com/ashlega)** ([It Ain't Boring](https://www.itaintboring.com)). Version 2.0 rebuilds the control on Fluent UI v9; see [What's new in 2.0](#whats-new-in-20) and the [Changelog](#changelog).
 
 A text box that checks the format of what people type: e-mail address, phone number, web address, US ZIP code, UK postcode, IBAN (with the checksum), digits only, or your own regular expression. A clear message says what's wrong, and disappears as soon as it's fixed.
 
@@ -11,9 +11,9 @@ A text box that checks the format of what people type: e-mail address, phone num
 - [ ] Canvas apps (should work, with an extra *Is valid* output; not tested yet)
 - [ ] Power Pages (not tested)
 
-## What's new compared with the original
+## What's new in 2.0
 
-| | Original (v0.0.336) | Revamp (v2.0.0) |
+| | 0.0.336 | 2.0.0 |
 |---|---|---|
 | Look | Plain HTML input and red bold label | Fluent UI v9 field, the same as modern Power Apps |
 | Theme | Fixed | Follows the app's modern theme; appearance can be set |
@@ -22,7 +22,7 @@ A text box that checks the format of what people type: e-mail address, phone num
 | Matching | Any part of the value | The whole value by default (switchable); `/pattern/i` for case-insensitive |
 | Invalid values | Not saved, silently | Your choice: not saved (and the message says so), clear the field, or save with a warning |
 | Spaces | Counted | Leading and trailing spaces are trimmed |
-| Field types | Single line of text | Text, e-mail, phone, URL and ticker columns; the right keyboard on phones |
+| Field types | Single line of text | Single line of text, as before; the right keyboard on phones for the e-mail, phone and URL formats |
 | Broken expression | Control fails | Warning for the maker; users can still type |
 | Field security | Not handled | Masked (****) or read-only when the user lacks access |
 | Empty field | Showed "0" when the field was empty | Shows the placeholder |
@@ -36,7 +36,7 @@ To build it yourself, see [Build](#build).
 ## Set up
 
 ### Model-driven app
-1. Open the form in the form designer and select a **single line of text** field (text, e-mail, phone, URL or ticker).
+1. Open the form in the form designer and select a **single line of text** field with the *Text* format.
 2. **Components → + Component → Validated Input**.
 3. Pick a **Format**, or leave it on *Custom* and fill in **Regular expression**.
 4. Save and publish.
@@ -44,16 +44,16 @@ To build it yourself, see [Build](#build).
 ### Canvas app
 1. **Insert → Get more components → Code → Validated Input** (code components must be allowed in the environment).
 2. Set **Text field** and the other properties in the right-hand pane.
-3. Read the value with `ValidatedInput1.value`, and check `ValidatedInput1.isValid` before you submit, for example `DisplayMode: If(ValidatedInput1.isValid, DisplayMode.Edit, DisplayMode.Disabled)` on the Save button.
+3. Read the value with `ValidatedInputControl1.value`, and check `ValidatedInputControl1.isValid` before you submit, for example `DisplayMode: If(ValidatedInputControl1.isValid, DisplayMode.Edit, DisplayMode.Disabled)` on the Save button.
 
 ## Properties
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| Text field | Text, E-mail, Phone, URL, Ticker | | The field to edit (required) |
+| Text field | Single line of text | | The field to edit (required) |
 | Format | Custom / E-mail / Phone / Web address / US ZIP / UK postcode / IBAN / Digits only | Custom | A ready-made check. *Custom* uses only the regular expression |
 | Regular expression (`regEx`) | Text | | A JavaScript regular expression, e.g. `^[A-Z]{3}-\d{4}$`. `/pattern/i` ignores case. With a format, it's an extra check |
-| Whole value must match | Yes / No | Yes | *No* behaves like the original: matching any part is enough |
+| Whole value must match | Yes / No | Yes | *No* behaves like 0.0.336: matching any part is enough |
 | Error message | Text | Suits the format | Shown under the box when the value doesn't match |
 | When the value doesn't match | Don't save it / Clear the field / Save it and show a warning | Don't save it | What happens when someone leaves the box with a value that doesn't match |
 | Placeholder | Text | An example for the format | Hint in the empty box |
@@ -78,12 +78,8 @@ These checks catch typing mistakes; they don't prove an address or account exist
 - **Esc** undoes your typing.
 - Clearing the box clears the field.
 
-## Upgrading from the original
-This is a **separate control** (namespace `PcfRevamp`), so it can be installed next to the original. **Regular expression** keeps its name, so you can copy it across. If your expression has no `^` and `$` and relied on matching part of the value, set **Whole value must match** to *No*.
-1. Import this solution.
-2. On each form, open the field's **Components**, add **Validated Input** and copy the regular expression.
-3. Remove the old control from the field, save and publish.
-4. When no form uses the old control, you can remove it from your solution.
+## Upgrading from 0.0.336
+2.0 keeps the control's name (`ItAintBoring.PCFControls.ValidatedInputControl`) and its **value** and **regEx** properties, so importing it over 0.0.336 upgrades the forms that already use it; no form changes are needed. If your expression has no `^` and `$` and relied on matching part of the value, set **Whole value must match** to *No*.
 
 ## Build
 
@@ -98,15 +94,15 @@ npm test           # unit tests for the formats, patterns and save rules
 
 Package a solution:
 ```bash
-pac solution init --publisher-name PcfRevamp --publisher-prefix pcfr --outputDirectory solution
+pac solution init --publisher-name <YourPublisher> --publisher-prefix <prefix> --outputDirectory solution
 cd solution
 pac solution add-reference --path ..
 dotnet build -c Release   # bin/Release/solution.zip (managed: set SolutionPackageType to Managed in the .cdsproj)
 ```
 
 ## Changelog
-- **2.0.0**: Fluent UI v9 revamp: format presets, IBAN checksum, custom messages, whole-value matching, choice of what to do with invalid values, Is valid output, field security.
-- 0.0.336 and earlier: original control by Alex Shlega.
+- **2.0.0**: rebuilt on Fluent UI v9: format presets, IBAN checksum, custom messages, whole-value matching, choice of what to do with invalid values, Is valid output, field security.
+- 0.0.336 and earlier: see the git history.
 
 ## License
-MIT. Original © 2020 ItAintBoring PCF Components Contributors. Revamp © 2026 PCF Revamp contributors. See [LICENSE](LICENSE).
+MIT. © 2020 ItAintBoring PCF Components Contributors. See [LICENSE](../../LICENSE).

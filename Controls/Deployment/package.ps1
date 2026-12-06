@@ -39,7 +39,7 @@ cd .\"$solutionFolder"
 
 #update version number
 
-$manifestFilePath = "..\ValidatedInputControl\ValidatedInput\ControlManifest.Input.xml"
+$manifestFilePath = "..\ValidatedInputControl\ValidatedInputControl\ControlManifest.Input.xml"
 New-PCFControlVersion $manifestFilePath
 $manifestFilePath = "..\CheckBoxList\CheckBoxList\ControlManifest.Input.xml"
 New-PCFControlVersion $manifestFilePath

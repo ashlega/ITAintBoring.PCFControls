@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
-  <control namespace="PcfRevamp" constructor="ValidatedInput" version="2.0.0"
+  <control namespace="ItAintBoring.PCFControls" constructor="ValidatedInputControl" version="2.0.0"
            display-name-key="Control_Name" description-key="Control_Desc"
            control-type="virtual">
 
-    <!-- The text field the control is placed on -->
+    <!-- The text field the control is placed on (same name and type as 0.0.336) -->
     <property name="value" display-name-key="Value_Name" description-key="Value_Desc"
-              of-type-group="text" usage="bound" required="true" />
+              of-type="SingleLine.Text" usage="bound" required="true" />
 
     <property name="preset" display-name-key="Preset_Name" description-key="Preset_Desc"
               of-type="Enum" usage="input" required="false" default-value="custom">
@@ -54,14 +54,6 @@
     <!-- Read-only output for canvas apps: true while the box holds a value that doesn't pass. -->
     <property name="isValid" display-name-key="IsValid_Name" description-key="IsValid_Desc"
               of-type="TwoOptions" usage="output" />
-
-    <type-group name="text">
-      <type>SingleLine.Text</type>
-      <type>SingleLine.Email</type>
-      <type>SingleLine.Phone</type>
-      <type>SingleLine.URL</type>
-      <type>SingleLine.Ticker</type>
-    </type-group>
 
     <resources>
       <code path="index.ts" order="1" />
