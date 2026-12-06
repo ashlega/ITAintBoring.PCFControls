@@ -39,7 +39,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <ProjectReference Include="..\ValidatedInputControl\ValidatedInputControl.pcfproj" />
+    <ProjectReference Include="..\ValidatedInputControl\ValidatedInput.pcfproj" />
     <ProjectReference Include="..\CheckBoxList\CheckBoxList.pcfproj" />
     <ProjectReference Include="..\TreeRelationships\TreeRelationships.pcfproj" />
     <ProjectReference Include="..\NToNMultiSelect\NToNMultiSelect.pcfproj" />
