@@ -1,28 +1,65 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest>
+  <control namespace="ItAintBoring.PCFControls" constructor="ValidatedInputControl" version="2.0.0"
+           display-name-key="Control_Name" description-key="Control_Desc"
+           control-type="virtual">
 
-  <control namespace="ItAintBoring.PCFControls" constructor="ValidatedInputControl" version="0.0.336" display-name-key="Validated Input Control" description-key="Validated Input Control" control-type="standard">
+    <!-- The text field the control is placed on (same name and type as 0.0.336) -->
+    <property name="value" display-name-key="Value_Name" description-key="Value_Desc"
+              of-type="SingleLine.Text" usage="bound" required="true" />
 
-    <!-- property node identifies a specific, configurable piece of data that the control expects from CDS -->
-    <property name="value" display-name-key="Value" description-key="Value" of-type="SingleLine.Text" usage="bound" required="true" />
-	<property name="regEx" display-name-key="Regular Expression" description-key="Regular Expression" of-type="SingleLine.Text" usage="input" required="false" />
-    <!-- 
-      Property node's of-type attribute can be of-type-group attribute. 
-      Example:
-      <type-group name="numbers">
-        <type>Whole.None</type>
-        <type>Currency</type>
-        <type>FP</type>
-        <type>Decimal</type>
-      </type-group>
-      <property name="sampleProperty" display-name-key="Property_Display_Key" description-key="Property_Desc_Key" of-type-group="numbers" usage="bound" required="true" />
-    -->
+    <property name="preset" display-name-key="Preset_Name" description-key="Preset_Desc"
+              of-type="Enum" usage="input" required="false" default-value="custom">
+      <value name="custom" display-name-key="Preset_Custom">custom</value>
+      <value name="email" display-name-key="Preset_Email">email</value>
+      <value name="phone" display-name-key="Preset_Phone">phone</value>
+      <value name="url" display-name-key="Preset_Url">url</value>
+      <value name="zip" display-name-key="Preset_Zip">zip</value>
+      <value name="ukpostcode" display-name-key="Preset_UkPostcode">ukpostcode</value>
+      <value name="iban" display-name-key="Preset_Iban">iban</value>
+      <value name="digits" display-name-key="Preset_Digits">digits</value>
+    </property>
+
+    <!-- Same name as the original -->
+    <property name="regEx" display-name-key="RegEx_Name" description-key="RegEx_Desc"
+              of-type="SingleLine.Text" usage="input" required="false" />
+
+    <property name="wholeValue" display-name-key="Whole_Name" description-key="Whole_Desc"
+              of-type="Enum" usage="input" required="false" default-value="yes">
+      <value name="yes" display-name-key="Option_Yes">yes</value>
+      <value name="no" display-name-key="Option_No">no</value>
+    </property>
+
+    <property name="errorMessage" display-name-key="Message_Name" description-key="Message_Desc"
+              of-type="SingleLine.Text" usage="input" required="false" />
+
+    <property name="onInvalid" display-name-key="OnInvalid_Name" description-key="OnInvalid_Desc"
+              of-type="Enum" usage="input" required="false" default-value="keep">
+      <value name="keep" display-name-key="OnInvalid_Keep">keep</value>
+      <value name="clear" display-name-key="OnInvalid_Clear">clear</value>
+      <value name="save" display-name-key="OnInvalid_Save">save</value>
+    </property>
+
+    <property name="placeholder" display-name-key="Placeholder_Name" description-key="Placeholder_Desc"
+              of-type="SingleLine.Text" usage="input" required="false" />
+
+    <property name="appearance" display-name-key="Appearance_Name" description-key="Appearance_Desc"
+              of-type="Enum" usage="input" required="false" default-value="filledDarker">
+      <value name="filledDarker" display-name-key="Appearance_FilledDarker">filled-darker</value>
+      <value name="outline" display-name-key="Appearance_Outline">outline</value>
+      <value name="underline" display-name-key="Appearance_Underline">underline</value>
+      <value name="filledLighter" display-name-key="Appearance_FilledLighter">filled-lighter</value>
+    </property>
+
+    <!-- Read-only output for canvas apps: true while the box holds a value that doesn't pass. -->
+    <property name="isValid" display-name-key="IsValid_Name" description-key="IsValid_Desc"
+              of-type="TwoOptions" usage="output" />
+
     <resources>
-      <code path="index.ts" order="1"/>
-      <css path="css/ValidatedInputControl.css" order="2" />
-	  <!-- UNCOMMENT TO ADD MORE RESOURCES
-      <resx path="strings/ValidatedInputControl.1033.resx" version="1.0.0" />
-      -->
+      <code path="index.ts" order="1" />
+      <platform-library name="React" version="16.14.0" />
+      <platform-library name="Fluent" version="9.46.2" />
+      <resx path="strings/ValidatedInput.1033.resx" version="1.0.0" />
     </resources>
   </control>
 </manifest>

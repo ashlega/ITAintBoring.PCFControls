@@ -1,110 +1,83 @@
-import {IInputs, IOutputs} from "./generated/ManifestTypes";
+import * as React from "react";
+import { webLightTheme } from "@fluentui/react-components";
+import { IInputs, IOutputs } from "./generated/ManifestTypes";
+import { Appearance, ValidatedInput as ValidatedInputView } from "./ValidatedInput";
+import { OnInvalid, parsePattern, PRESETS, readPreset } from "./validate";
 
-export class ValidatedInputControl implements ComponentFramework.StandardControl<IInputs, IOutputs> {
-  // Value of the field is stored and used inside the control 
-  private _value: string;
-  // RegEx to test against
-  private _regEx: RegExp | null = null;
-  // PCF framework delegate which will be assigned to this object which would be called whenever any update happens. 
-  private _notifyOutputChanged: () => void;
-  // label element created as part of this control
-  private labelElement: HTMLLabelElement;
-  // input element that is used to create the range slider
-  private inputElement: HTMLInputElement;
-  // Reference to the control container HTMLDivElement
-  // This element contains all elements of our custom control example
-  private _container: HTMLDivElement;
-  // Reference to ComponentFramework Context object
-  private _context: ComponentFramework.Context<IInputs>;
-  
-  private _blurHandler: EventListenerOrEventListenerObject;
-  private _inputHandler: EventListenerOrEventListenerObject;
-  
-  private _isError: boolean;
+const ERROR_KEYS: Record<string, string> = {
+    email: "Error_Email",
+    phone: "Error_Phone",
+    url: "Error_Url",
+    zip: "Error_Zip",
+    ukpostcode: "Error_UkPostcode",
+    iban: "Error_Iban",
+    digits: "Error_Digits",
+};
 
-  constructor() {
-  }
- 
-  public setErrorState(value: string)
-  {
-	if (this._regEx == null || this._regEx.test(value)) {
-		this.labelElement.innerHTML = "";
-		this._isError = false;
-	}
-    else {
-		this.labelElement.innerHTML = "Incorrect format!";
-		this._isError = true;
-	}
-	return this._isError;
-  }
+export class ValidatedInputControl implements ComponentFramework.ReactControl<IInputs, IOutputs> {
+    private notifyOutputChanged: () => void;
+    private value: string | null = null;
+    private valid = true;
+    private patternKey = "";
+    private pattern: ReturnType<typeof parsePattern>;
 
-  public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void, state: ComponentFramework.Dictionary, container: HTMLDivElement) {
-	  debugger;
-    this._context = context;
-    this._container = document.createElement("div");
-	this._container
-    this._notifyOutputChanged = notifyOutputChanged;
-    this._blurHandler = this.blurHandler.bind(this);
-	this._inputHandler = this.inputHandler.bind(this);
-    // creating HTML elements for the input type range and binding it to the function which refreshes the control data
-    this.inputElement = document.createElement("input");
-    this.inputElement.setAttribute("type", "text");
-    this.inputElement.addEventListener("blur", this._blurHandler);
-	this.inputElement.addEventListener("input", this._inputHandler);
-    this._value = context.parameters.value.raw;
-	
-	if(context.parameters.regEx != null)
-	   this._regEx = new RegExp(context.parameters.regEx.raw);
-   
-    var currentValue = context.parameters.value.formatted ? context.parameters.value.formatted : "0";
-    this.inputElement.setAttribute("value", currentValue);
-	this.labelElement = document.createElement("label");
-    
-	this.setErrorState(currentValue);
-    // appending the HTML elements to the control's HTML container element.
-    this._container.appendChild(this.inputElement);
-    this._container.appendChild(this.labelElement);
-    container.appendChild(this._container);
-  }
+    public init(context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void): void {
+        this.notifyOutputChanged = notifyOutputChanged;
+    }
 
-  /**
-  * Updates the values to the internal value variable we are storing and also updates the html label that displays the value
-  * @param context : The "Input Properties" containing the parameters, control metadata and interface functions
-  */
+    public updateView(context: ComponentFramework.Context<IInputs>): React.ReactElement {
+        const p = context.parameters;
+        const field = p.value;
+        this.value = field.raw ?? null;
+        const s = (key: string) => context.resources.getString(key);
 
-  public blurHandler(evt: Event): void {
-	var tempValue = (this.inputElement.value as any) as string;
-	if(!this.setErrorState(tempValue))
-	{
-		this._notifyOutputChanged();
-		this._value = tempValue;
-	}
-  }
-  
-  public inputHandler(evt: Event): void {
-	var tempValue = (this.inputElement.value as any) as string;
-	if(this._isError && !this.setErrorState(tempValue))
-	{
-		this._notifyOutputChanged();
-		this._value = tempValue;
-	}
-  }
+        // Compile the regular expression only when it or the whole-value setting changes.
+        const whole = p.wholeValue.raw !== "no";
+        const key = `${whole}|${p.regEx.raw ?? ""}`;
+        if (key !== this.patternKey) {
+            this.patternKey = key;
+            this.pattern = parsePattern(p.regEx.raw, whole);
+        }
 
-  public updateView(context: ComponentFramework.Context<IInputs>): void {
-    // storing the latest context from the control.
-    this._value = context.parameters.value.raw;
-    this._context = context;
-    this.inputElement.setAttribute("value",context.parameters.value.formatted ? context.parameters.value.formatted : "");
-  }
+        const preset = readPreset(p.preset.raw);
+        const placeholderKey = preset !== "custom" ? PRESETS[preset].placeholderKey : undefined;
+        const meta = field.attributes as ComponentFramework.PropertyHelper.FieldPropertyMetadata.StringMetadata | undefined;
+        const inputType = field.type === "SingleLine.Email" || preset === "email" ? "email"
+            : field.type === "SingleLine.Phone" || preset === "phone" ? "tel"
+            : field.type === "SingleLine.URL" || preset === "url" ? "url" : "text";
 
-  public getOutputs(): IOutputs {
-    return {
-      value: this._value
-    };
-  }
+        return React.createElement(ValidatedInputView, {
+            value: this.value,
+            preset,
+            pattern: this.pattern,
+            onInvalid: (["keep", "clear", "save"].includes(p.onInvalid.raw ?? "") ? p.onInvalid.raw : "keep") as OnInvalid,
+            errorMessage: p.errorMessage.raw?.trim() || s(ERROR_KEYS[preset] ?? "Error_Default"),
+            placeholder: p.placeholder.raw?.trim() || (placeholderKey ? s(placeholderKey) : undefined),
+            maxLength: meta?.MaxLength && meta.MaxLength > 0 ? meta.MaxLength : undefined,
+            inputType,
+            appearance: (p.appearance.raw as Appearance) || "filled-darker",
+            disabled: context.mode.isControlDisabled || field.security?.editable === false,
+            masked: field.security?.readable === false,
+            theme: context.fluentDesignLanguage?.tokenTheme ?? webLightTheme,
+            getString: s,
+            onChange: (v: string | null) => {
+                this.value = v;
+                this.notifyOutputChanged();
+            },
+            onValidity: (valid: boolean) => {
+                if (valid === this.valid) return;
+                this.valid = valid;
+                this.notifyOutputChanged();
+            },
+        });
+    }
 
-  public destroy() {
-    this.inputElement.removeEventListener("input", this._inputHandler);
-	this.inputElement.removeEventListener("blur", this._blurHandler);
-  }
+    public getOutputs(): IOutputs {
+        // null clears the field; the generated type only says string | undefined.
+        return { value: this.value as string, isValid: this.valid };
+    }
+
+    public destroy(): void {
+        // Nothing to clean up: the platform unmounts the React tree.
+    }
 }
